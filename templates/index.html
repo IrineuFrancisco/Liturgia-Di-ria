@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liturgia Diária | Leituras da Missa</title>
+    <meta name="description"
+        content="Acompanhe as leituras da missa diária com layout moderno, versículos formatados e leitura em áudio.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palette Base - Modern Liturgical Red default */
+            --primary: #9f1239;
+            --primary-hover: #881337;
+            --primary-light: #fff1f2;
+            --accent-verse: #be123c;
+            --accent-gold: #d97706;
+
+            /* Light Theme Surface Colors */
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --bg-subtle: #f1f5f9;
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-subtle: #e2e8f0;
+            --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.02);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-reader: 'Plus Jakarta Sans', sans-serif;
+            --reader-size: 1.125rem;
+            --reader-lh: 1.85;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #0b0f19;
+            --bg-card: #131b2e;
+            --bg-glass: rgba(19, 27, 46, 0.85);
+            --bg-subtle: #1e293b;
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-subtle: #1e293b;
+            --primary-light: rgba(159, 18, 57, 0.15);
+            --accent-verse: #fb7185;
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Dynamic Liturgical Color Theme Tweaks based on data-cor attribute */
+        [data-cor="Verde"] {
+            --primary: #15803d;
+            --primary-hover: #166534;
+            --primary-light: #f0fdf4;
+            --accent-verse: #16a34a;
+        }
+
+        [data-theme="dark"][data-cor="Verde"] {
+            --primary-light: rgba(21, 128, 61, 0.2);
+            --accent-verse: #4ade80;
+        }
+
+        [data-cor="Branco"] {
+            --primary: #d97706;
+            --primary-hover: #b45309;
+            --primary-light: #fffbeb;
+            --accent-verse: #d97706;
+        }
+
+        [data-theme="dark"][data-cor="Branco"] {
+            --primary-light: rgba(217, 119, 6, 0.2);
+            --accent-verse: #fbbf24;
+        }
+
+        [data-cor="Roxo"] {
+            --primary: #7e22ce;
+            --primary-hover: #6b21a8;
+            --primary-light: #faf5ff;
+            --accent-verse: #9333ea;
+        }
+
+        [data-theme="dark"][data-cor="Roxo"] {
+            --primary-light: rgba(126, 34, 206, 0.2);
+            --accent-verse: #c084fc;
+        }
+
+        [data-cor="Rosa"] {
+            --primary: #db2777;
+            --primary-hover: #be185d;
+            --primary-light: #fdf2f8;
+            --accent-verse: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        body.font-serif {
+            --font-reader: 'Lora', Georgia, serif;
+        }
+
+        /* ----- HEADER & NAVBAR ----- */
+        .app-header {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: var(--text-heading);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .brand-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--text-heading) 30%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        .brand-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        /* Controls Toolbar */
+        .controls-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-heading);
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Liturgical Context Banner */
+        .hero-banner {
+            max-width: 900px;
+            margin: 1.5rem auto 1rem;
+            padding: 0 1.25rem;
+        }
+
+        .hero-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-gold) 100%);
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+        }
+
+        .color-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .color-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .hero-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-date-extenso {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        /* Nav Tabs */
+        .nav-tabs-container {
+            max-width: 900px;
+            margin: 0.5rem auto 1.5rem;
+            padding: 0 1.25rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            width: max-content;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1.1rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-heading);
+            background: var(--bg-subtle);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Container & Cards */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.25rem 4rem;
+        }
+
+        .leitura-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+            scroll-margin-top: 80px;
+        }
+
+        .leitura-card:hover {
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.3rem 0.75rem;
+            border-radius: var(--radius-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .card-referencia {
+            background: var(--bg-subtle);
+            color: var(--text-heading);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .action-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .card-titulo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 1.25rem;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* TEXTO DA LEITURA & VERSÍCULOS */
+        .texto-leitura {
+            font-family: var(--font-reader);
+            font-size: var(--reader-size);
+            line-height: var(--reader-lh);
+            color: var(--text-body);
+            text-align: justify;
+            hyphens: auto;
+            transition: font-size 0.2s ease, font-family 0.2s ease;
+        }
+
+        /* ----- ESTILO DOS VERSÍCULOS DO USUÁRIO (²³Texto) ----- */
+        .versiculo {
+            font-size: 0.72em;
+            font-weight: 800;
+            color: var(--accent-verse);
+            vertical-align: super;
+            line-height: 0;
+            margin-right: 0px;
+            margin-left: 3px;
+            user-select: none;
+            display: inline;
+            font-feature-settings: "sups";
+            font-family: var(--font-family);
+        }
+
+        .resposta-final {
+            margin-top: 1.75rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-subtle);
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Salmo Responsorial Specific Styling */
+        .salmo-refrao-card {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 1.25rem 1.5rem;
+            margin: 1.25rem 0 1.75rem;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .refrao-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .refrao-texto {
+            font-family: var(--font-reader);
+            font-size: calc(var(--reader-size) * 1.05);
+            font-weight: 700;
+            color: var(--text-heading);
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--text-heading);
+            color: var(--bg-card);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty / Warning state */
+        .aviso-card {
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .aviso-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 640px) {
+            .header-container {
+                padding: 0.6rem 0.75rem;
+                gap: 0.35rem;
+            }
+
+            .brand {
+                gap: 0.45rem;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+            }
+
+            .brand-text h1 {
+                font-size: 0.95rem;
+                line-height: 1.1;
+            }
+
+            .brand-text p {
+                font-size: 0.6rem;
+                letter-spacing: 0.02em;
+            }
+
+            .controls-toolbar {
+                gap: 0.25rem;
+            }
+
+            .btn-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+                border-radius: 6px;
+            }
+
+            .btn-icon svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .hero-card {
+                padding: 1.25rem;
+            }
+
+            .hero-title {
+                font-size: 1.3rem;
+            }
+
+            .leitura-card {
+                padding: 1.35rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .card-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .texto-leitura {
+                text-align: left;
+            }
+
+            .toast {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .header-container {
+                padding: 0.5rem 0.4rem;
+            }
+
+            .brand-text h1 {
+                font-size: 0.88rem;
+            }
+
+            .brand-text p {
+                display: none;
+            }
+
+            .btn-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body data-cor="{{ liturgia.cor if liturgia else 'Vermelho' }}">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="header-container">
+            <a href="/" class="brand">
+                <div class="brand-icon">
+                    <!-- Cross / Book SVG -->
+                    <!-- <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <line x1="12" y1="6" x2="12" y2="14" />
+                        <line x1="9" y1="9" x2="15" y2="9" />
+                    </svg> -->
+                    <img src="{{ url_for('static', filename='image.jpg') }}" onerror="this.src='/templates/image.jpg'" alt="Logo Liturgia Diária">
+                </div>
+                <div class="brand-text">
+                    <h1>Liturgia Diária</h1>
+                    <p>Leituras da Missa</p>
+                </div>
+            </a>
+
+            <!-- Toolbar Controls -->
+            <div class="controls-toolbar">
+                <!-- Toggle Font Style (Sans/Serif) -->
+                <button class="btn-icon" id="btn-font" title="Alternar Fonte (Moderna / Bíblica)">
+                    Aa
+                </button>
+                <!-- Decrease Font Size -->
+                <button class="btn-icon" id="btn-font-dec" title="Diminuir texto">
+                    A-
+                </button>
+                <!-- Increase Font Size -->
+                <button class="btn-icon" id="btn-font-inc" title="Aumentar texto">
+                    A+
+                </button>
+                <!-- Dark / Light Mode -->
+                <button class="btn-icon" id="btn-theme" title="Alternar Tema Claro/Escuro">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Liturgical Day Context Banner -->
+    <section class="hero-banner">
+        <div class="hero-card">
+            <div class="hero-top">
+                <span class="date-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    {{ data }}
+                </span>
+                {% if liturgia and liturgia.cor %}
+                <span class="color-badge">
+                    <span class="color-dot"></span>
+                    Cor Litúrgica: {{ liturgia.cor }}
+                </span>
+                {% endif %}
+            </div>
+
+            {% if liturgia and liturgia.liturgia %}
+            <h2 class="hero-title">{{ liturgia.liturgia }}</h2>
+            {% else %}
+            <h2 class="hero-title">Liturgia da Palavra</h2>
+            {% endif %}
+            <p class="hero-date-extenso">{{ data_extenso }}</p>
+        </div>
+    </section>
+
+    <!-- Navigation Tabs for Quick Jump -->
+    <nav class="nav-tabs-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-target="all">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                Todas
+            </button>
+            {% if liturgia and liturgia.primeiraLeitura and liturgia.primeiraLeitura.texto %}
+            <button class="tab-btn" data-target="sec-1leitura">1ª Leitura</button>
+            {% endif %}
+            {% if liturgia and liturgia.salmo and liturgia.salmo.texto %}
+            <button class="tab-btn" data-target="sec-salmo">Salmo</button>
+            {% endif %}
+            {% if liturgia and liturgia.segundaLeitura and liturgia.segundaLeitura.texto %}
+            <button class="tab-btn" data-target="sec-2leitura">2ª Leitura</button>
+            {% endif %}
+            {% if liturgia and liturgia.evangelho and liturgia.evangelho.texto %}
+            <button class="tab-btn" data-target="sec-evangelho">Evangelho</button>
+            {% endif %}
+            {% if liturgia and liturgia.dia %}
+            <button class="tab-btn" data-target="sec-oracoes">Orações</button>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container">
+        {% if liturgia %}
+
+        <!-- PRIMEIRA LEITURA -->
+        {% if liturgia.primeiraLeitura and liturgia.primeiraLeitura.texto %}
+        <article class="leitura-card" id="sec-1leitura">
+            <div class="card-header">
+                <div class="card-badge-group">
+                    <span class="card-tag">1ª Leitura</span>
+                    {% if liturgia.primeiraLeitura.referencia %}
+                    <span class="card-referencia">{{ liturgia.primeiraLeitura.referencia }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn btn-audio" data-target="txt-1leitura" title="Ouvir leitura em áudio">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        Ouvir
+                    </button>
+                    <button class="action-btn btn-copy" data-target="txt-1leitura" title="Copiar texto">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            {% if liturgia.primeiraLeitura.titulo %}
+            <h3 class="card-titulo">{{ liturgia.primeiraLeitura.titulo }}</h3>
+            {% endif %}
+
+            <div class="texto-leitura" id="txt-1leitura">
+                {{ liturgia.primeiraLeitura.texto | safe }}
+            </div>
+
+            <div class="resposta-final">
+                <span>— Palavra do Senhor.</span>
+                <span style="color: var(--text-heading);">— Graças a Deus.</span>
+            </div>
+        </article>
+        {% endif %}
+
+        <!-- SALMO RESPONSERIAL -->
+        {% if liturgia.salmo and liturgia.salmo.texto %}
+        <article class="leitura-card" id="sec-salmo">
+            <div class="card-header">
+                <div class="card-badge-group">
+                    <span class="card-tag"
+                        style="background: var(--bg-subtle); color: var(--text-heading);">Salmo</span>
+                    {% if liturgia.salmo.referencia %}
+                    <span class="card-referencia">{{ liturgia.salmo.referencia }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn btn-audio" data-target="txt-salmo" title="Ouvir salmo em áudio">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        Ouvir
+                    </button>
+                    <button class="action-btn btn-copy" data-target="txt-salmo" title="Copiar salmo">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            {% if liturgia.salmo.refrao %}
+            <div class="salmo-refrao-card">
+                <div class="refrao-label">Refrão do Salmo</div>
+                <div class="refrao-texto">R. {{ liturgia.salmo.refrao | safe }}</div>
+            </div>
+            {% endif %}
+
+            <div class="texto-leitura" id="txt-salmo">
+                {{ liturgia.salmo.texto | safe }}
+            </div>
+        </article>
+        {% endif %}
+
+        <!-- SEGUNDA LEITURA (Se houver) -->
+        {% if liturgia.segundaLeitura and liturgia.segundaLeitura.texto %}
+        <article class="leitura-card" id="sec-2leitura">
+            <div class="card-header">
+                <div class="card-badge-group">
+                    <span class="card-tag">2ª Leitura</span>
+                    {% if liturgia.segundaLeitura.referencia %}
+                    <span class="card-referencia">{{ liturgia.segundaLeitura.referencia }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn btn-audio" data-target="txt-2leitura" title="Ouvir leitura em áudio">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        Ouvir
+                    </button>
+                    <button class="action-btn btn-copy" data-target="txt-2leitura" title="Copiar texto">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            {% if liturgia.segundaLeitura.titulo %}
+            <h3 class="card-titulo">{{ liturgia.segundaLeitura.titulo }}</h3>
+            {% endif %}
+
+            <div class="texto-leitura" id="txt-2leitura">
+                {{ liturgia.segundaLeitura.texto | safe }}
+            </div>
+
+            <div class="resposta-final">
+                <span>— Palavra do Senhor.</span>
+                <span style="color: var(--text-heading);">— Graças a Deus.</span>
+            </div>
+        </article>
+        {% endif %}
+
+        <!-- EVANGELHO -->
+        {% if liturgia.evangelho and liturgia.evangelho.texto %}
+        <article class="leitura-card" id="sec-evangelho" style="border-left: 4px solid var(--primary);">
+            <div class="card-header">
+                <div class="card-badge-group">
+                    <span class="card-tag" style="background: var(--primary); color: #ffffff;">Evangelho</span>
+                    {% if liturgia.evangelho.referencia %}
+                    <span class="card-referencia">{{ liturgia.evangelho.referencia }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn btn-audio" data-target="txt-evangelho" title="Ouvir Evangelho em áudio">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        Ouvir
+                    </button>
+                    <button class="action-btn btn-copy" data-target="txt-evangelho" title="Copiar Evangelho">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            {% if liturgia.evangelho.titulo %}
+            <h3 class="card-titulo">{{ liturgia.evangelho.titulo }}</h3>
+            {% endif %}
+
+            <div class="texto-leitura" id="txt-evangelho">
+                {{ liturgia.evangelho.texto | safe }}
+            </div>
+
+            <div class="resposta-final">
+                <span>— Palavra da Salvação.</span>
+                <span style="color: var(--primary);">— Glória a vós, Senhor.</span>
+            </div>
+        </article>
+        {% endif %}
+
+        <!-- ORAÇÕES DO DIA -->
+        {% if liturgia.dia %}
+        <article class="leitura-card" id="sec-oracoes">
+            <div class="card-header">
+                <div class="card-badge-group">
+                    <span class="card-tag"
+                        style="background: var(--bg-subtle); color: var(--text-heading);">Orações</span>
+                </div>
+            </div>
+
+            {% if liturgia.dia %}
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="color: var(--primary); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Oração do
+                    Dia (Coleta)</h4>
+                <p class="texto-leitura" style="font-size: 1rem;">{{ liturgia.dia }}</p>
+            </div>
+            {% endif %}
+
+            {% if liturgia.oferendas %}
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="color: var(--primary); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Sobre as
+                    Oferendas</h4>
+                <p class="texto-leitura" style="font-size: 1rem;">{{ liturgia.oferendas }}</p>
+            </div>
+            {% endif %}
+
+            {% if liturgia.comunhao %}
+            <div>
+                <h4 style="color: var(--primary); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Depois da
+                    Comunhão</h4>
+                <p class="texto-leitura" style="font-size: 1rem;">{{ liturgia.comunhao }}</p>
+            </div>
+            {% endif %}
+        </article>
+        {% endif %}
+
+        {% else %}
+        <!-- AVISO EM CASO DE ERRO DE CONEXÃO -->
+        <article class="leitura-card aviso-card">
+            <div class="aviso-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+            <h3 style="color: var(--text-heading); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem;">Liturgia
+                Indisponível</h3>
+            <p style="color: var(--text-muted);">Não foi possível carregar as leituras litúrgicas no momento.</p>
+            <button onclick="location.reload()" class="action-btn"
+                style="margin: 1.25rem auto 0; padding: 0.6rem 1.2rem; font-weight: 700;">
+                Tentar Novamente
+            </button>
+        </article>
+        {% endif %}
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-msg">Texto copiado com sucesso!</span>
+    </div>
+
+    <!-- Client Interactive JavaScript -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Theme Management
+            const btnTheme = document.getElementById('btn-theme');
+            const savedTheme = localStorage.getItem('missa_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            btnTheme.addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('missa_theme', next);
+            });
+
+            // Font Style Toggle (Sans / Serif)
+            const btnFont = document.getElementById('btn-font');
+            const savedFont = localStorage.getItem('missa_font_style') || 'sans';
+            if (savedFont === 'serif') {
+                document.body.classList.add('font-serif');
+            }
+
+            btnFont.addEventListener('click', () => {
+                document.body.classList.toggle('font-serif');
+                const isSerif = document.body.classList.contains('font-serif');
+                localStorage.setItem('missa_font_style', isSerif ? 'serif' : 'sans');
+                showToast(isSerif ? 'Fonte Bíblica (Serif) ativada' : 'Fonte Moderna (Sans) ativada');
+            });
+
+            // Font Size Adjustments
+            let currentSize = parseFloat(localStorage.getItem('missa_font_size')) || 1.125;
+            document.documentElement.style.setProperty('--reader-size', currentSize + 'rem');
+
+            document.getElementById('btn-font-inc').addEventListener('click', () => {
+                if (currentSize < 1.6) {
+                    currentSize += 0.1;
+                    document.documentElement.style.setProperty('--reader-size', currentSize + 'rem');
+                    localStorage.setItem('missa_font_size', currentSize);
+                }
+            });
+
+            document.getElementById('btn-font-dec').addEventListener('click', () => {
+                if (currentSize > 0.9) {
+                    currentSize -= 0.1;
+                    document.documentElement.style.setProperty('--reader-size', currentSize + 'rem');
+                    localStorage.setItem('missa_font_size', currentSize);
+                }
+            });
+
+            // Navigation Tabs Filter & Scroll
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const cards = document.querySelectorAll('.leitura-card');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const targetId = btn.getAttribute('data-target');
+                    if (targetId === 'all') {
+                        cards.forEach(c => c.style.display = 'block');
+                    } else {
+                        cards.forEach(c => {
+                            if (c.id === targetId) {
+                                c.style.display = 'block';
+                                c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            } else {
+                                c.style.display = 'none';
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Copy Text Functionality
+            const copyBtns = document.querySelectorAll('.btn-copy');
+            copyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const textEl = document.getElementById(targetId);
+                    if (textEl) {
+                        // Extract plain text removing HTML tags
+                        const textToCopy = textEl.innerText;
+                        navigator.clipboard.writeText(textToCopy).then(() => {
+                            showToast('Texto da leitura copiado!');
+                        });
+                    }
+                });
+            });
+
+            // Text-To-Speech Audio Reader
+            let currentUtterance = null;
+            let currentlyReadingBtn = null;
+            const audioBtns = document.querySelectorAll('.btn-audio');
+
+            audioBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!('speechSynthesis' in window)) {
+                        showToast('Leitura em áudio não suportada neste navegador.');
+                        return;
+                    }
+
+                    if (window.speechSynthesis.speaking) {
+                        window.speechSynthesis.cancel();
+                        if (currentlyReadingBtn === btn) {
+                            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Ouvir`;
+                            currentlyReadingBtn = null;
+                            return;
+                        }
+                    }
+
+                    // Reset previous button if any
+                    if (currentlyReadingBtn) {
+                        currentlyReadingBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Ouvir`;
+                    }
+
+                    const targetId = btn.getAttribute('data-target');
+                    const textEl = document.getElementById(targetId);
+                    if (textEl) {
+                        // Clone node to remove verse numbers without altering visible DOM
+                        const textClone = textEl.cloneNode(true);
+                        textClone.querySelectorAll('.versiculo').forEach(el => el.remove());
+                        let textToRead = textClone.innerText || textClone.textContent || "";
+                        textToRead = textToRead.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵇᶜᵈ]/g, '').trim();
+
+                        const utterance = new SpeechSynthesisUtterance(textToRead);
+                        utterance.lang = 'pt-BR';
+                        utterance.rate = 0.95; // Pleasant reading pace
+
+                        utterance.onstart = () => {
+                            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg> Parar`;
+                            currentlyReadingBtn = btn;
+                        };
+
+                        utterance.onend = () => {
+                            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg> Ouvir`;
+                            currentlyReadingBtn = null;
+                        };
+
+                        window.speechSynthesis.speak(utterance);
+                    }
+                });
+            });
+
+            // Toast Helper
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-msg');
+                toastMsg.textContent = msg;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+
+</html>
